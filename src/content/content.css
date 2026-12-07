@@ -3,6 +3,15 @@
     --top: 2147483600;
     /* The page under the photo needs no scrollbar. */
     overflow: hidden;
+    /* Vector cursors stay sharp at any screen scale, unlike the built-in zoom cursors. */
+    --enlarge:
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke-linecap='round' stroke-linejoin='round'><g stroke='%23ffffff' stroke-width='6'><path d='M7 25 25 7M16 7h9v9M7 16v9h9'/></g><g stroke='%23000000' stroke-width='2.5'><path d='M7 25 25 7M16 7h9v9M7 16v9h9'/></g></svg>")
+            16 16,
+        zoom-in;
+    --shrink:
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke-linecap='round' stroke-linejoin='round'><g stroke='%23ffffff' stroke-width='6'><path d='M4 28l9-9M6 19h7v7M28 4l-9 9M26 13h-7V6'/></g><g stroke='%23000000' stroke-width='2.5'><path d='M4 28l9-9M6 19h7v7M28 4l-9 9M26 13h-7V6'/></g></svg>")
+            16 16,
+        zoom-out;
 }
 
 /* The photo covers the whole window and the ads. */
@@ -28,7 +37,7 @@
     max-width: 100cqw !important;
     max-height: 100cqh;
     margin: auto;
-    cursor: zoom-in;
+    cursor: var(--enlarge);
 }
 
 /* A click stretches a small photo to the window, or shows a large photo at full size. */
@@ -42,7 +51,7 @@
 }
 
 :is(.fix-idnes-fill, .fix-idnes-full-size) #gallery .item.show .image {
-    cursor: zoom-out;
+    cursor: var(--shrink);
 }
 
 /* The caption stays visible at the bottom edge, on as few lines as possible. */
