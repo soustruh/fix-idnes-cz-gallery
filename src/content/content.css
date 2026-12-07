@@ -1,0 +1,139 @@
+/* The rules apply only while the gallery shows a photo, not on the thumbnails or ad slides. */
+:root:has(#gallery .item.show) {
+    --top: 2147483600;
+    /* The page under the photo needs no scrollbar. */
+    overflow: hidden;
+}
+
+/* The photo covers the whole window and the ads. */
+#gallery .item.show .image-wrap {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: var(--top) !important;
+    display: grid;
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    aspect-ratio: auto !important;
+    background: #000000;
+    overflow: auto;
+    container-type: size;
+}
+
+/* A photo keeps its own size, a large photo shrinks to the window. */
+#gallery .item.show .image {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 100cqw !important;
+    max-height: 100cqh;
+    margin: auto;
+    cursor: zoom-in;
+}
+
+/* A click stretches a small photo to the window, or shows a large photo at full size. */
+.fix-idnes-fill #gallery .item.show .image {
+    width: min(100cqw, 100cqh * var(--ratio)) !important;
+}
+
+.fix-idnes-full-size #gallery .item.show .image {
+    max-width: none !important;
+    max-height: none;
+}
+
+:is(.fix-idnes-fill, .fix-idnes-full-size) #gallery .item.show .image {
+    cursor: zoom-out;
+}
+
+/* The caption stays visible at the bottom edge, on as few lines as possible. */
+#gallery .item.show .desc-wrap {
+    position: fixed !important;
+    inset: auto auto 0 50% !important;
+    z-index: calc(var(--top) + 1) !important;
+    display: block !important;
+    width: max-content !important;
+    height: auto !important;
+    max-width: 80vw;
+    margin: 0 !important;
+    transform: translateX(-50%) !important;
+}
+
+#gallery .item.show .desc {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    transform: none !important;
+}
+
+#gallery .item.show .desc-in {
+    margin: 0;
+    border-radius: 8px 8px 0 0;
+}
+
+/* The author follows the caption on the same line. */
+#gallery .item.show .desc-in > :is(h2, p) {
+    display: inline;
+}
+
+#gallery .item.show .desc-in > p {
+    margin-left: 1em;
+}
+
+/* The full size has its own button, a click on the photo replaces it. */
+#gallery .item.show .zoom {
+    display: none !important;
+}
+
+/* Own gallery controls in the top right corner replace the original header. */
+:root:has(#fix-idnes-panel) :is(#logo, #navigation, #nahledy, #zavrit) {
+    display: none !important;
+}
+
+#fix-idnes-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    /* 2^31 - 1 */
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    border-bottom-left-radius: 20px;
+    padding-left: 8px;
+    background: rgb(0 0 0 / 60%);
+    color: #ffffff;
+    font:
+        16px system-ui,
+        sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+#fix-idnes-panel :is(button, a) {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    place-items: center;
+}
+
+#fix-idnes-panel :is(button, a):hover {
+    color: #f59e0b;
+}
+
+/* The counter box ends at the top of the digits and at their baseline, so it centers like the icons. */
+#fix-idnes-panel span {
+    text-box: trim-both cap alphabetic;
+}
+
+#fix-idnes-panel svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}

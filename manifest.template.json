@@ -1,0 +1,25 @@
+{
+    "manifest_version": 3,
+    "name": "Fix iDNES.cz gallery",
+    "description": "Show iDNES.cz gallery photos as large as the window, with the caption always visible",
+    "content_scripts": [
+        {
+            "matches": ["https://*.idnes.cz/*/foto*"],
+            "css": ["src/content/content.css"],
+            "js": ["src/content/content.js"]
+        }
+    ],
+    "page_action": {
+        "default_title": "Fix iDNES.cz gallery",
+        "show_matches": ["https://*.idnes.cz/*/foto*"]
+    },
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "fix-idnes-cz-gallery@soustruh.info",
+            "strict_min_version": "154.0",
+            "data_collection_permissions": {
+                "required": ["none"]
+            }
+        }
+    }
+}
