@@ -2,6 +2,10 @@
     "manifest_version": 3,
     "name": "Fix iDNES.cz gallery",
     "description": "Show iDNES.cz gallery photos as large as the window, with the caption always visible",
+    "icons": {
+        "48": "icons/icon.svg",
+        "96": "icons/icon.svg"
+    },
     "content_scripts": [
         {
             "matches": ["https://*.idnes.cz/*/foto*"],
@@ -10,6 +14,7 @@
         }
     ],
     "page_action": {
+        "default_icon": "icons/icon.svg",
         "default_title": "Fix iDNES.cz gallery",
         "show_matches": ["https://*.idnes.cz/*/foto*"]
     },

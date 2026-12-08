@@ -6,13 +6,19 @@ const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const distDir = "dist";
 const firefoxDir = `${distDir}/firefox`;
 const chromeDir = `${distDir}/chrome`;
-const packagedDirs = ["src"];
+const packagedDirs = ["src", "icons"];
 const manifestTemplate = "manifest.template.json";
+const chromeIcons = {
+    16: "icons/icon-16.png",
+    32: "icons/icon-32.png",
+    48: "icons/icon-48.png",
+    128: "icons/icon-128.png",
+};
 
-// Chrome does not know the Firefox keys and has no address bar icon for add-ons.
+// Chrome does not know the Firefox keys, has no address bar icon for add-ons and needs PNG icons.
 function toChromeManifest(firefoxManifest) {
     const { browser_specific_settings, page_action, ...manifest } = firefoxManifest;
-    return manifest;
+    return { ...manifest, icons: chromeIcons };
 }
 
 function writePackage(targetDir, manifest) {
