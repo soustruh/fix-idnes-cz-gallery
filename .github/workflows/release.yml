@@ -1,0 +1,130 @@
+name: 🧩 add-on
+
+on:
+    push:
+        branches: ["**"]
+    pull_request:
+    release:
+        types: [published]
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        name: 🚦 check
+        runs-on: ubuntu-latest
+        steps:
+            - name: 🚚 get source
+              uses: actions/checkout@v7
+            - name: 🟢 set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+                  cache: npm
+            - name: 📦 install dependencies
+              run: npm ci
+            - name: 🎨 check formatting
+              run: npm run check
+            - name: 🔎 validate Firefox add-on
+              run: npm run lint
+
+    firefox:
+        name: 🦊 release for Firefox
+        needs: check
+        if: github.event_name == 'release' && github.event.release.prerelease == false
+        runs-on: ubuntu-latest
+        steps:
+            - name: 🚚 get source
+              uses: actions/checkout@v7
+            - name: 🟢 set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+                  cache: npm
+            - name: 📦 install dependencies
+              run: npm ci
+            - name: 🚀 submit to Firefox Add-ons
+              run: |
+                  node scripts/prepare-amo-metadata.js
+                  npm run sign -- --amo-metadata="$RUNNER_TEMP/amo-metadata.json"
+              env:
+                  RELEASE_TAG: ${{ github.event.release.tag_name }}
+                  RELEASE_NOTES: ${{ github.event.release.body }}
+                  WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+                  WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+                  WEB_EXT_APPROVAL_TIMEOUT: 0
+
+    chrome:
+        name: 🪐 release for Chrome
+        needs: check
+        if: github.event_name == 'release' && github.event.release.prerelease == false
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+            id-token: write
+        env:
+            CWS_API: https://chromewebstore.googleapis.com
+            CWS_ITEM: publishers/019b7777-f9c2-4e47-945b-a43fb4265f13/items/effdfpeoegkfcnkppnkmokjcphbglllf
+        steps:
+            - name: 🚚 get source
+              uses: actions/checkout@v7
+            - name: 🟢 set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+                  cache: npm
+            - name: 📦 install dependencies
+              run: npm ci
+            - name: 🗜️ build package
+              run: npm run pack
+              env:
+                  RELEASE_TAG: ${{ github.event.release.tag_name }}
+            - name: 🔑 sign in to Google
+              id: google
+              uses: google-github-actions/auth@v3
+              with:
+                  workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+                  service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+                  token_format: access_token
+                  access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+            - name: 🚀 submit to Chrome Web Store
+              run: |
+                  state=$(curl -sS --fail-with-body -H "$AUTH" -X POST -T dist/chrome.zip "$CWS_API/upload/v2/$CWS_ITEM:upload" | tee /dev/stderr | jq -r .uploadState)
+                  while [ "$state" = IN_PROGRESS ]; do
+                      sleep 5
+                      state=$(curl -sS --fail-with-body -H "$AUTH" "$CWS_API/v2/$CWS_ITEM:fetchStatus" | tee /dev/stderr | jq -r .lastAsyncUploadState)
+                  done
+                  if [ "$state" != SUCCEEDED ]; then
+                      echo "Upload ended with state $state"
+                      exit 1
+                  fi
+                  curl -sS --fail-with-body -H "$AUTH" -X POST "$CWS_API/v2/$CWS_ITEM:publish"
+              env:
+                  AUTH: "Authorization: Bearer ${{ steps.google.outputs.access_token }}"
+
+    userscript:
+        name: 🐵 release user script
+        needs: check
+        if: github.event_name == 'release' && github.event.release.prerelease == false
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - name: 🚚 get source
+              uses: actions/checkout@v7
+            - name: 🟢 set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 26
+                  cache: npm
+            - name: 📦 install dependencies
+              run: npm ci
+            - name: 📎 attach to GitHub release
+              run: |
+                  npm run build
+                  gh release upload "$RELEASE_TAG" dist/userscript/fix-idnes-cz-gallery.user.js
+              env:
+                  RELEASE_TAG: ${{ github.event.release.tag_name }}
+                  GH_TOKEN: ${{ github.token }}
