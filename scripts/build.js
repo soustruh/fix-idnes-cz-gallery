@@ -1,13 +1,19 @@
-import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const version = process.env.RELEASE_TAG ?? "0.0.0";
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
+const manifestTemplate = "manifest.template.json";
+const packagedDirs = ["src", "icons"];
+
 const distDir = "dist";
 const firefoxDir = `${distDir}/firefox`;
 const chromeDir = `${distDir}/chrome`;
-const packagedDirs = ["src", "icons"];
-const manifestTemplate = "manifest.template.json";
+const userScriptDir = `${distDir}/userscript`;
+
+const userScriptName = "fix-idnes-cz-gallery.user.js";
+const userScriptUrl = `https://github.com/soustruh/fix-idnes-cz-gallery/releases/latest/download/${userScriptName}`;
+
 const chromeIcons = {
     16: "icons/icon-16.png",
     32: "icons/icon-32.png",
@@ -28,6 +34,31 @@ function writePackage(targetDir, manifest) {
     writeFileSync(`${targetDir}/manifest.json`, JSON.stringify(manifest, null, 4));
 }
 
+// User script managers such as Tampermonkey run the content script from one file with a header.
+function toUserScript(firefoxManifest) {
+    const [contentScript] = firefoxManifest.content_scripts;
+    const css = readFileSync(contentScript.css[0], "utf8");
+    const js = readFileSync(contentScript.js[0], "utf8");
+    const header = [
+        "// ==UserScript==",
+        `// @name         ${firefoxManifest.name}`,
+        `// @description  ${firefoxManifest.description}`,
+        `// @version      ${firefoxManifest.version}`,
+        `// @match        ${contentScript.matches[0]}`,
+        "// @run-at       document-idle",
+        "// @grant        none",
+        `// @downloadURL  ${userScriptUrl}`,
+        "// ==/UserScript==",
+    ].join("\n");
+    const style = `document.head.appendChild(document.createElement("style")).textContent = ${JSON.stringify(css)};`;
+    return `${header}\n\n${style}\n\n${js}`;
+}
+
+function writeUserScript(targetDir, userScript) {
+    mkdirSync(targetDir);
+    writeFileSync(`${targetDir}/${userScriptName}`, userScript);
+}
+
 if (!versionPattern.test(version)) {
     throw new Error(`Version ${version} must use N.N.N without a suffix`);
 }
@@ -38,3 +69,4 @@ firefoxManifest.version = version;
 rmSync(distDir, { recursive: true, force: true });
 writePackage(firefoxDir, firefoxManifest);
 writePackage(chromeDir, toChromeManifest(firefoxManifest));
+writeUserScript(userScriptDir, toUserScript(firefoxManifest));

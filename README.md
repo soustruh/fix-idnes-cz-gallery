@@ -1,6 +1,6 @@
 # Fix iDNES.cz gallery
 
-Show iDNES.cz gallery photos as large as the window, with the caption always visible at the bottom. A large photo shrinks to the window and a click shows it at full size. A small photo keeps its size and a click stretches it to the window. A small panel in the top right corner replaces the gallery header. The add-on is available on [AMO](https://addons.mozilla.org/firefox/addon/fix-idnes-cz-gallery/) for Firefox 154 and later on desktop, and on the Chrome Web Store for Chrome.
+Show iDNES.cz gallery photos as large as the window, with the caption always visible at the bottom. A large photo shrinks to the window and a click shows it at full size. A small photo keeps its size and a click stretches it to the window. A small panel in the top right corner replaces the gallery header. The add-on is available on [AMO](https://addons.mozilla.org/firefox/addon/fix-idnes-cz-gallery/) for Firefox 154 and later on desktop, and on the Chrome Web Store for Chrome. Users of Tampermonkey or another user script manager can install the same features as a [user script](https://github.com/soustruh/fix-idnes-cz-gallery/releases/latest/download/fix-idnes-cz-gallery.user.js). In Chrome, the user script manager needs **Allow User Scripts** turned on in its extension details.
 
 **The add-on collects no data at all, not even telemetry.**
 
@@ -22,7 +22,7 @@ Show iDNES.cz gallery photos as large as the window, with the caption always vis
 1. Build & Try 📦
 
     ```
-    npm run build      # manifest.template.json + src/ + icons/ → dist/firefox and dist/chrome (both Manifest V3), with version 0.0.0
+    npm run build      # manifest.template.json + src/ + icons/ → dist/firefox and dist/chrome (both Manifest V3) and dist/userscript, with version 0.0.0
     npm run pack       # builds dist/ and packs dist/chrome into dist/chrome.zip for the Chrome Web Store
     ```
 
