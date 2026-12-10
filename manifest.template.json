@@ -2,6 +2,7 @@
     "manifest_version": 3,
     "name": "Fix iDNES.cz gallery",
     "description": "Show iDNES.cz gallery photos as large as the window, with the caption always visible",
+    "homepage_url": "https://github.com/soustruh/fix-idnes-cz-gallery",
     "icons": {
         "48": "icons/icon.svg",
         "96": "icons/icon.svg"
