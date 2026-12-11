@@ -44,7 +44,7 @@ function toUserScript(firefoxManifest) {
         `// @name         ${firefoxManifest.name}`,
         `// @description  ${firefoxManifest.description}`,
         `// @version      ${firefoxManifest.version}`,
-        `// @match        ${contentScript.matches[0]}`,
+        ...contentScript.matches.map((match) => `// @match        ${match}`),
         "// @run-at       document-idle",
         "// @grant        none",
         `// @downloadURL  ${userScriptUrl}`,

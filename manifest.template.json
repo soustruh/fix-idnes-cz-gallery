@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
-    "name": "Fix iDNES.cz gallery",
-    "description": "Show iDNES.cz gallery photos as large as the window, with the caption always visible",
+    "name": "Fix iDNES.cz & Lidovky.cz gallery",
+    "description": "Show iDNES.cz and Lidovky.cz gallery photos as large as the window, with the caption always visible",
     "homepage_url": "https://github.com/soustruh/fix-idnes-cz-gallery",
     "icons": {
         "48": "icons/icon.svg",
@@ -9,15 +9,15 @@
     },
     "content_scripts": [
         {
-            "matches": ["https://*.idnes.cz/*/foto*"],
+            "matches": ["https://*.idnes.cz/*/foto*", "https://*.lidovky.cz/*/foto*"],
             "css": ["src/content/content.css"],
             "js": ["src/content/content.js"]
         }
     ],
     "page_action": {
         "default_icon": "icons/icon.svg",
-        "default_title": "Fix iDNES.cz gallery",
-        "show_matches": ["https://*.idnes.cz/*/foto*"]
+        "default_title": "Fix iDNES.cz & Lidovky.cz gallery",
+        "show_matches": ["https://*.idnes.cz/*/foto*", "https://*.lidovky.cz/*/foto*"]
     },
     "browser_specific_settings": {
         "gecko": {
